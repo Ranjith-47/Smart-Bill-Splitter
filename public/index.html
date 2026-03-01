@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Bill Splitter (Web)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #020617;
+      --card-elevated: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.12);
+      --accent-strong: #16a34a;
+      --border-subtle: #1e293b;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 55%, #000 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1040px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-pill {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #e5e7eb;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: #e5e7eb;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.4));
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: radial-gradient(circle at top left, #1f2937 0, #020617 52%);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      border: 1px solid var(--border-subtle);
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(15, 23, 42, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top center, rgba(56, 189, 248, 0.12), transparent 55%);
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    .card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-tag {
+      font-size: 0.72rem;
+      border-radius: 999px;
+      padding: 3px 9px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    .card p.info {
+      margin: 2px 0 12px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .field-group {
+      margin-bottom: 10px;
+    }
+
+    label {
+      display: inline-block;
+      margin-bottom: 3px;
+      font-size: 0.82rem;
+      color: #e5e7eb;
+      opacity: 0.9;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text-main);
+      width: 100%;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input::placeholder {
+      color: #6b7280;
+      font-size: 0.82rem;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.35);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    button {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+      color: #0b1120;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      box-shadow: 0 12px 25px rgba(34, 197, 94, 0.45);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 16px 32px rgba(34, 197, 94, 0.6);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 10px 18px rgba(34, 197, 94, 0.45);
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text-main);
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.7);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #bbf7d0;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+    }
+
+    .members-inputs {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+    }
+
+    .member-name-row {
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 10px;
+      padding: 8px 8px 7px;
+      border: 1px solid rgba(31, 41, 55, 0.9);
+    }
+
+    .sharer-checkboxes {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .cb-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      cursor: pointer;
+      transition: background 0.12s ease, border 0.12s ease;
+    }
+
+    .cb-label input {
+      accent-color: var(--accent);
+    }
+
+    .cb-label:hover {
+      border-color: rgba(148, 163, 184, 0.7);
+      background: rgba(15, 23, 42, 1);
+    }
+
+    .table-wrapper {
+      margin-top: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    thead tr {
+      background: linear-gradient(to right, #1f2937, #020617);
+    }
+
+    th {
+      color: #e5e7eb;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.9);
+    }
+
+    tbody tr:nth-child(odd) {
+      background: rgba(15, 23, 42, 0.97);
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.92);
+    }
+
+    tbody tr:hover {
+      background: rgba(31, 41, 55, 0.95);
+    }
+
+    td {
+      border-bottom: 1px solid rgba(31, 41, 55, 0.85);
+      color: #e5e7eb;
+    }
+
+    .result-amount {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-weight: 600;
+      color: #bbf7d0;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5f5;
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    .support-text {
+      margin: 4px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .section-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 600px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .badge {
+        align-self: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="title-block">
+        <h1>
+          Smart Bill Splitter
+          <!-- <span class="title-pill">Demo</span> -->
+        </h1>
+        <p class="subtitle">Create members, add dishes, select who shared, and let the app calculate each person’s share.</p>
+      </div>
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Group Wallet<!-- • Local Demo -->
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left Column: Members + Items -->
+      <div class="left-col">
+        <!-- Members -->
+        <div class="card">
+          <div class="card-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h2>
+                <span class="step-tag">Step 1</span>
+                Add Members
+              </h2>
+              <span class="pill">Per-head splitting</span>
+            </div>
+            <p class="info">Start by telling us how many people are in the group and their names.</p>
+
+            <div class="field-group" style="max-width:220px;">
+              <label>Number of members</label>
+              <input type="number" id="memberCount" min="1" placeholder="e.g. 4" />
+            </div>
+            <button id="setMembersBtn">
+              Set Members
+            </button>
+
+            <div id="memberNamesContainer" class="members-inputs"></div>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:8px;">
+              <button id="confirmMembersBtn" class="secondary" style="display:none;">
+                Confirm Members
+              </button>
+              <span id="membersInfo" class="support-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div class="card" id="itemsSection" style="display:none;">
+          <div class="card-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <h2>
+                <span class="step-tag">Step 2</span>
+                Add Food Items
+              </h2>
+            </div>
+            <p class="info">For each dish, enter its price and tick who shared it. We’ll split the cost equally among them.</p>
+
+            <div class="field-group" style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:10px;">
+              <div>
+                <label>Item name</label>
+                <input type="text" id="itemName" placeholder="Chicken Biryani" />
+              </div>
+              <div>
+                <label>Price (₹)</label>
+                <input type="number" id="itemPrice" min="1" step="0.01" placeholder="300" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label>Who shared this item?</label>
+              <div class="sharer-checkboxes" id="sharerCheckboxes">
+                <!-- checkboxes inserted here -->
+              </div>
+              <p class="support-text">Tip: You can select different combinations of people for each item.</p>
+            </div>
+
+            <div class="section-footer">
+              <button id="addItemBtn">Add Item</button>
+              <span>Items remain local to your browser—no data is sent anywhere.</span>
+            </div>
+
+            <h3 style="margin:12px 0 6px;font-size:0.95rem;">Items Added</h3>
+            <div class="table-wrapper">
+              <table id="itemsTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Item</th>
+                    <th>Price (₹)</th>
+                    <th>Sharers</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Tax + Results -->
+      <div class="right-col">
+        <!-- Tax & Service -->
+        <div class="card" id="taxSection" style="display:none;">
+          <div class="card-inner">
+            <h2>
+              <span class="step-tag">Step 3</span>
+              Tax / Service Charge
+            </h2>
+            <p class="info">If there’s GST, service charge, or delivery fees, add the total here. It’ll be split equally among all members.</p>
+
+            <div class="field-group" style="max-width:220px;">
+              <label>Total tax / service charge (₹)</label>
+              <input type="number" id="taxInput" min="0" step="0.01" value="0" />
+              <p class="support-text">Enter 0 if there are no extra charges.</p>
+            </div>
+
+            <div class="section-footer">
+              <button id="calculateBtn">Calculate Split</button>
+              <div class="chip-row">
+                <span class="chip">Equal tax split</span>
+                <span class="chip">Smart per-item sharing</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div class="card" id="resultsSection" style="display:none;">
+          <div class="card-inner">
+            <h2>
+              <span class="step-tag">Step 4</span>
+              Final Amounts
+            </h2>
+            <p class="info">Here’s how much each person should pay after all items and tax have been considered.</p>
+
+            <div class="table-wrapper">
+              <table id="resultsTable">
+                <thead>
+                  <tr>
+                    <th>Member</th>
+                    <th>Amount to Pay (₹)</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <p class="support-text" style="margin-top:8px;">
+              You can cross-check these values with your bill
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ======== JS LOGIC (same core as your Node CLI) =========
+    let memberNames = [];
+    let membersConfirmed = false;
+    let items = []; // { name, price, sharers:[indices] }
+    let sharerFlags = [];
+
+    const memberCountInput = document.getElementById("memberCount");
+    const setMembersBtn = document.getElementById("setMembersBtn");
+    const memberNamesContainer = document.getElementById("memberNamesContainer");
+    const confirmMembersBtn = document.getElementById("confirmMembersBtn");
+    const membersInfo = document.getElementById("membersInfo");
+
+    const itemsSection = document.getElementById("itemsSection");
+    const itemNameInput = document.getElementById("itemName");
+    const itemPriceInput = document.getElementById("itemPrice");
+    const sharerCheckboxes = document.getElementById("sharerCheckboxes");
+    const addItemBtn = document.getElementById("addItemBtn");
+    const itemsTableBody = document.querySelector("#itemsTable tbody");
+
+    const taxSection = document.getElementById("taxSection");
+    const taxInput = document.getElementById("taxInput");
+    const calculateBtn = document.getElementById("calculateBtn");
+
+    const resultsSection = document.getElementById("resultsSection");
+    const resultsTableBody = document.querySelector("#resultsTable tbody");
+
+    setMembersBtn.addEventListener("click", () => {
+      const count = parseInt(memberCountInput.value, 10);
+      if (isNaN(count) || count <= 0) {
+        alert("Enter a valid number of members.");
+        return;
+      }
+
+      memberNamesContainer.innerHTML = "";
+      memberNames = new Array(count).fill("");
+      sharerFlags = new Array(count).fill(false);
+      items = [];
+      membersConfirmed = false;
+      membersInfo.textContent = "";
+      resultsSection.style.display = "none";
+
+      for (let i = 0; i < count; i++) {
+        const row = document.createElement("div");
+        row.className = "member-name-row";
+
+        const label = document.createElement("label");
+        label.textContent = `Member ${i + 1} name:`;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = `Member ${i + 1}`;
+        input.addEventListener("input", (e) => {
+          memberNames[i] = e.target.value;
+        });
+
+        row.appendChild(label);
+        row.appendChild(document.createElement("br"));
+        row.appendChild(input);
+        memberNamesContainer.appendChild(row);
+      }
+
+      confirmMembersBtn.style.display = "inline-flex";
+      itemsSection.style.display = "none";
+      taxSection.style.display = "none";
+    });
+
+    confirmMembersBtn.addEventListener("click", () => {
+      if (memberNames.length === 0) {
+        alert("Please add at least one member.");
+        return;
+      }
+      memberNames = memberNames.map((name, i) =>
+        name.trim() === "" ? `Member ${i + 1}` : name.trim()
+      );
+      membersConfirmed = true;
+      membersInfo.textContent = "Members confirmed: " + memberNames.join(", ");
+
+      sharerFlags = new Array(memberNames.length).fill(false);
+      renderSharerCheckboxes();
+
+      items = [];
+      renderItemsTable();
+
+      itemsSection.style.display = "block";
+      taxSection.style.display = "block";
+      resultsSection.style.display = "none";
+    });
+
+    function renderSharerCheckboxes() {
+      sharerCheckboxes.innerHTML = "";
+      memberNames.forEach((name, index) => {
+        const label = document.createElement("label");
+        label.className = "cb-label";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.addEventListener("change", (e) => {
+          sharerFlags[index] = e.target.checked;
+        });
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(" " + name));
+        sharerCheckboxes.appendChild(label);
+      });
+    }
+
+    addItemBtn.addEventListener("click", () => {
+      if (!membersConfirmed) {
+        alert("Confirm members first.");
+        return;
+      }
+      const name = itemNameInput.value.trim();
+      const price = parseFloat(itemPriceInput.value);
+
+      if (!name) {
+        alert("Enter an item name.");
+        return;
+      }
+      if (isNaN(price) || price <= 0) {
+        alert("Enter a valid price.");
+        return;
+      }
+
+      const sharers = sharerFlags
+        .map((flag, index) => (flag ? index : null))
+        .filter((v) => v !== null);
+
+      if (sharers.length === 0) {
+        alert("Select at least one sharer for this item.");
+        return;
+      }
+
+      items.push({ name, price, sharers });
+
+      itemNameInput.value = "";
+      itemPriceInput.value = "";
+      sharerFlags = sharerFlags.map(() => false);
+      renderSharerCheckboxes();
+      renderItemsTable();
+      resultsSection.style.display = "none";
+    });
+
+    function renderItemsTable() {
+      itemsTableBody.innerHTML = "";
+      items.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+
+        const tdIdx = document.createElement("td");
+        tdIdx.textContent = idx + 1;
+        tr.appendChild(tdIdx);
+
+        const tdName = document.createElement("td");
+        tdName.textContent = item.name;
+        tr.appendChild(tdName);
+
+        const tdPrice = document.createElement("td");
+        tdPrice.textContent = item.price.toFixed(2);
+        tr.appendChild(tdPrice);
+
+        const tdSharers = document.createElement("td");
+        tdSharers.textContent = item.sharers.map(i => memberNames[i]).join(", ");
+        tr.appendChild(tdSharers);
+
+        itemsTableBody.appendChild(tr);
+      });
+    }
+
+    calculateBtn.addEventListener("click", () => {
+      if (!membersConfirmed || memberNames.length === 0) {
+        alert("Confirm members first.");
+        return;
+      }
+      if (items.length === 0) {
+        alert("Add at least one item.");
+        return;
+      }
+
+      const n = memberNames.length;
+      const totals = new Array(n).fill(0);
+
+      items.forEach(item => {
+        const share = item.price / item.sharers.length;
+        item.sharers.forEach(idx => {
+          totals[idx] += share;
+        });
+      });
+
+      const taxVal = parseFloat(taxInput.value) || 0;
+      if (taxVal > 0) {
+        const taxShare = taxVal / n;
+        for (let i = 0; i < n; i++) {
+          totals[i] += taxShare;
+        }
+      }
+
+      resultsTableBody.innerHTML = "";
+      memberNames.forEach((name, i) => {
+        const tr = document.createElement("tr");
+        const tdName = document.createElement("td");
+        tdName.textContent = name;
+        const tdAmount = document.createElement("td");
+        tdAmount.className = "result-amount";
+        tdAmount.textContent = totals[i].toFixed(2);
+        tr.appendChild(tdName);
+        tr.appendChild(tdAmount);
+        resultsTableBody.appendChild(tr);
+      });
+
+      resultsSection.style.display = "block";
+    });
+  </script>
+</body>
+</html>

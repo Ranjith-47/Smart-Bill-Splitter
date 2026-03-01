@@ -1,0 +1,3 @@
+Robotic Process Automation Laboratory
+Exercise 2A: Automating Data Entry using Notepad
+This content was generated automatically by a Task Bot.
